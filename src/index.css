@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply font-body bg-night-950 text-night-200 antialiased;
+  overscroll-behavior: none;
+}
+
+/* ---------- Latar malam: bintang ---------- */
+.sky-night {
+  background:
+    radial-gradient(ellipse 120% 60% at 50% -10%, #1E2647 0%, #0B0F22 55%, #070A18 100%);
+  position: relative;
+  overflow: hidden;
+}
+.sky-night::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #E8E4D8 99%, transparent),
+    radial-gradient(1px 1px at 28% 8%,  #C9CFEE 99%, transparent),
+    radial-gradient(1.5px 1.5px at 44% 22%, #E8E4D8 99%, transparent),
+    radial-gradient(1px 1px at 63% 12%, #C9CFEE 99%, transparent),
+    radial-gradient(1px 1px at 78% 26%, #E8E4D8 99%, transparent),
+    radial-gradient(1.5px 1.5px at 88% 9%,  #E8E4D8 99%, transparent),
+    radial-gradient(1px 1px at 18% 38%, #8B93C4 99%, transparent),
+    radial-gradient(1px 1px at 55% 35%, #C9CFEE 99%, transparent),
+    radial-gradient(1px 1px at 92% 40%, #8B93C4 99%, transparent);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.5; }
+  to   { opacity: 1; }
+}
+
+/* ---------- Latar siang: fajar hangat ---------- */
+.sky-day {
+  background:
+    radial-gradient(ellipse 130% 70% at 50% -15%, #F6E8C9 0%, #EFD9A8 45%, #E5C284 100%);
+  color: #3E2D17;
+}
+
+/* ---------- Bulan & matahari ---------- */
+.moon {
+  width: 72px; height: 72px; border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #FFFDF4, #E8E4D8 60%, #B9B5A6);
+  box-shadow: 0 0 40px 8px rgba(232, 228, 216, 0.25);
+}
+.sun {
+  width: 72px; height: 72px; border-radius: 9999px;
+  background: radial-gradient(circle at 40% 40%, #FFF3C4, #F5B651 70%);
+  box-shadow: 0 0 50px 12px rgba(245, 182, 81, 0.45);
+}
+
+/* ---------- Kartu & tombol ---------- */
+.card-night {
+  @apply rounded-2xl border border-night-700 bg-night-900/80 backdrop-blur;
+}
+.card-day {
+  @apply rounded-2xl border border-dawn-800/20 bg-dawn-50/80 backdrop-blur;
+}
+.btn {
+  @apply rounded-xl px-4 py-3 font-semibold transition active:scale-95 disabled:opacity-40 disabled:active:scale-100;
+}
+.btn-primary { @apply btn bg-ember text-night-950; }
+.btn-danger  { @apply btn bg-blood text-white; }
+.btn-ghost   { @apply btn border border-night-700 text-night-200; }
+.btn-ghost-day { @apply btn border border-dawn-800/40 text-dawn-900; }
+
+.input {
+  @apply w-full rounded-xl border border-night-700 bg-night-900 px-4 py-3 text-night-200 outline-none focus:border-ember;
+}
+
+/* ---------- Banner kejadian ---------- */
+@keyframes banner-in {
+  from { transform: translateY(-120%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.banner-pop { animation: banner-in 0.35s ease-out; }
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.pulse-soft { animation: pulse-soft 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-night::before, .banner-pop, .pulse-soft { animation: none; }
+}
