@@ -19,9 +19,11 @@ export default function LandingPage() {
     setBusy(true)
     try {
       const data = kind === 'create'
-        ? await rpc<Omit<Session, 'name'>>('create_room', { p_name: name })
-        : await rpc<Omit<Session, 'name'>>('join_room', { p_code: code, p_name: name })
-      setSession({ ...data, name: name.trim() })
+        ? await rpc<Omit<Session, 'name'> & { rejoined?: boolean }>('create_room', { p_name: name })
+        : await rpc<Omit<Session, 'name'> & { rejoined?: boolean }>('join_room', { p_code: code, p_name: name })
+      const { rejoined, ...session } = data
+      void rejoined
+      setSession({ ...session, name: name.trim() })
       window.history.replaceState({}, '', window.location.pathname)
     } catch (e) {
       setError((e as Error).message)
@@ -73,6 +75,9 @@ export default function LandingPage() {
                   placeholder="ABC123"
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                 />
+                <p className="text-xs leading-relaxed text-night-400">
+                  Tidak sengaja keluar? Masuk lagi pakai kode &amp; <span className="text-moon">nama yang sama persis</span> — kamu kembali dengan peran yang sama.
+                </p>
               </>
             )}
             {error && <p className="text-sm text-blood">{error}</p>}

@@ -26,6 +26,13 @@ export function useRoomSync() {
       reset()
       return
     }
+    // Sesi tidak valid lagi (mis. data terhapus): kembali ke halaman depan
+    // supaya pemain bisa masuk lagi dengan kode + nama yang sama.
+    const sess = useGame.getState().session
+    if (sess && p.data && !p.data.some((pl) => pl.id === sess.player_id)) {
+      reset()
+      return
+    }
     setRoom(r.data as Room)
     if (p.data) setPlayers(p.data as Player[])
     if (e.data) setEvents(e.data as GameEvent[])

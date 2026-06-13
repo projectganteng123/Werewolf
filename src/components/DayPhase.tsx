@@ -19,16 +19,16 @@ export default function DayPhase({ me, refreshMe }: { me: MyPhaseState | null; r
   // Pengumuman pagi muncul lagi tiap ganti hari
   useEffect(() => { setShowMorning(true) }, [n])
 
-  // Progres voting
+  // Progres voting — dipantau sepanjang siang (vote sudah boleh sejak diskusi)
   useEffect(() => {
-    if (!room || !voting) return
+    if (!room || room.status !== 'day') return
     const load = () =>
       void rpc<{ voted: number; alive: number }>('get_vote_progress', { p_room_id: room.id })
         .then(setProgress).catch(() => {})
     load()
     const t = setInterval(load, 4000)
     return () => clearInterval(t)
-  }, [room?.id, voting, players])
+  }, [room?.id, room?.status, room?.sub_phase, players])
 
   if (!room || !session) return null
   const meId = session.player_id
@@ -100,34 +100,37 @@ export default function DayPhase({ me, refreshMe }: { me: MyPhaseState | null; r
           <Timer day endAt={room.phase_end_at} label={voting ? 'Voting' : 'Diskusi'} />
         </header>
 
-        {/* Voting */}
-        {voting && (
-          <section className="card-day p-5">
-            <h2 className="mb-2 font-display text-2xl">Vote Eksekusi</h2>
-            {progress && (
-              <p className="mb-3 text-sm text-dawn-800">
-                {progress.voted}/{progress.alive} sudah memberikan suara
-              </p>
-            )}
-            {!iAmAlive ? (
-              <p className="text-dawn-800">Yang mati tidak punya suara.</p>
-            ) : me?.has_voted ? (
-              <p className="text-dawn-800">✅ Suaramu sudah dicatat. Masih bisa diubah sebelum waktu habis.</p>
-            ) : (
-              <p className="text-dawn-800">Pilih satu orang untuk dieksekusi, atau abstain.</p>
-            )}
-            {iAmAlive && (
-              <div className="mt-3 flex gap-2">
-                <button className="btn-danger flex-1" onClick={() => setPicker('vote')}>
-                  {me?.has_voted ? 'Ubah Vote' : 'Vote'}
-                </button>
-                <button className="btn-ghost-day flex-1" onClick={() => void act('abstain', null)}>
-                  Abstain
-                </button>
-              </div>
-            )}
-          </section>
-        )}
+        {/* Voting — tersedia sejak diskusi */}
+        <section className="card-day p-5">
+          <h2 className="mb-2 font-display text-2xl">Vote Eksekusi</h2>
+          {!voting && (
+            <p className="mb-2 rounded-lg bg-dawn-200/60 px-3 py-2 text-sm text-dawn-900">
+              💡 Kamu sudah boleh vote sekarang. Hari berakhir saat semua sudah vote atau waktu habis.
+            </p>
+          )}
+          {progress && (
+            <p className="mb-3 text-sm text-dawn-800">
+              {progress.voted}/{progress.alive} sudah memberikan suara
+            </p>
+          )}
+          {!iAmAlive ? (
+            <p className="text-dawn-800">Yang mati tidak punya suara.</p>
+          ) : me?.has_voted ? (
+            <p className="text-dawn-800">✅ Suaramu sudah dicatat. Masih bisa diubah sebelum waktu habis.</p>
+          ) : (
+            <p className="text-dawn-800">Pilih satu orang untuk dieksekusi, atau abstain.</p>
+          )}
+          {iAmAlive && (
+            <div className="mt-3 flex gap-2">
+              <button className="btn-danger flex-1" onClick={() => setPicker('vote')}>
+                {me?.has_voted ? 'Ubah Vote' : 'Vote'}
+              </button>
+              <button className="btn-ghost-day flex-1" onClick={() => void act('abstain', null)}>
+                Abstain
+              </button>
+            </div>
+          )}
+        </section>
 
         {/* Aksi siang spesial */}
         {(canWolfKill || canAssassinKill || canRaja) && (

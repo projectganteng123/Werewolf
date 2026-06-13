@@ -9,8 +9,10 @@ interface Result {
 }
 
 export default function GameOver() {
-  const { room, reset } = useGame()
+  const { session, room, reset } = useGame()
   const [result, setResult] = useState<Result | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (!room) return
@@ -18,6 +20,20 @@ export default function GameOver() {
       .then(setResult)
       .catch(() => {})
   }, [room?.id])
+
+  async function playAgain() {
+    if (!session) return
+    setBusy(true)
+    setError('')
+    try {
+      await rpc('restart_game', { p_player_id: session.player_id, p_secret: session.secret })
+      // Room kembali ke 'lobby' lewat realtime → App otomatis menampilkan Lobby.
+      // Tidak perlu reset sesi; semua pemain tetap di room yang sama.
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy(false)
+    }
+  }
 
   const winner = result?.winner ?? room?.winner
   const headline =
@@ -52,8 +68,16 @@ export default function GameOver() {
           )}
         </section>
 
-        <button className="btn-primary text-lg" onClick={reset}>
-          Main Lagi
+        {error && <p className="text-sm text-blood">{error}</p>}
+
+        <button className="btn-primary text-lg" disabled={busy} onClick={() => void playAgain()}>
+          {busy ? 'Menyiapkan room...' : '🔄 Main Lagi (room sama)'}
+        </button>
+        <p className="-mt-3 text-xs text-night-400">
+          Semua pemain kembali ke lobby room ini. Admin bisa langsung memulai ronde baru.
+        </p>
+        <button className="text-sm text-night-400 underline" onClick={reset}>
+          Keluar room
         </button>
       </div>
     </div>
